@@ -1,0 +1,25 @@
+{
+  "id": "cs_ai",
+  "name": "计算机 / AI 研发与数据工程",
+  "summary": "适用于计算机、软件工程、人工智能、数据科学、自动化等专业在校生寻找技术研发类实习",
+  "directions": [
+    {"tag": "AI Agent", "weight": 35, "scope": "LLM 应用开发、RAG、多智能体工程、大模型微调与评测实习"},
+    {"tag": "后端开发", "weight": 30, "scope": "Go / Java / Python / C++ 服务端开发、微服务、基础架构实习"},
+    {"tag": "算法研发", "weight": 25, "scope": "NLP、CV、推荐搜索、多模态算法研究与工程实习"},
+    {"tag": "数据工程", "weight": 20, "scope": "数仓开发、ETL 数据管道、实时计算与特征平台实习"},
+    {"tag": "前端/全栈", "weight": 15, "scope": "React / Vue / TypeScript 前端与全栈应用研发实习"}
+  ],
+  "experience_anchors": "对口技术研发实习、完整开源或工程项目、大模型/算法实验或论文、高含金量技术竞赛（ACM/数模/天池）、线上高并发或部署实战（每项 +3，封顶 15）",
+  "skill_anchors": "主力编程语言（Python/Go/Java/C++）+5、核心框架（PyTorch/Spring/React/LangChain）+4、数据库/SQL/向量库 +3、Linux/Git/Docker 工程化 +3（封顶 15）",
+  "learning_tracks": [
+    {"track": "A. 核心八股与系统设计", "gap": "高并发/分布式/大模型底层原理问答深度不足", "target": "后端开发、AI Agent", "example": "Redis/MySQL 锁与索引 5 问自测 + 一页架构图"},
+    {"track": "B. 对标 JD 可运行 Demo", "gap": "缺可直接展示的线上作品或 GitHub 仓库", "target": "AI Agent、后端开发", "example": "写一个带评测指标的最小 RAG/Agent 原型并补全 README"},
+    {"track": "C. 算法与 SQL 手撕线", "gap": "笔试手撕代码与复杂度分析熟练度不足", "target": "全部技术岗", "example": "刷 5 道高频链表/树/DP 题并写复杂度复盘"},
+    {"track": "D. 技术简历与投递包", "gap": "项目描述偏流水账，缺量化性能指标", "target": "全部", "example": "按 STAR + 量化指标改写 2 段核心项目经历"}
+  ],
+  "sample_keywords": [
+    "AI Agent 实习生", "大模型应用开发 实习生", "后端开发 实习生 本科",
+    "Python 开发 实习生", "Go 后端 实习生", "算法实习生 在读",
+    "数据工程 实习生", "全栈开发 实习生"
+  ]
+}

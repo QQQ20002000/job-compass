@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-18",
+  "items": [
+    {
+      "op": "add",
+      "company": "示例证券",
+      "title": "行业研究实习生（示例）",
+      "location": "深圳福田",
+      "direction": "行研",
+      "score": 86,
+      "prio": "P1",
+      "status": "推荐中",
+      "deadline": "2026-12-31（剩 13 天）",
+      "deadline_date": "2026-12-31",
+      "salary": "100–150 元/天",
+      "cadence": "4 天/周 · 3 个月",
+      "source": "示例招聘平台",
+      "url": "https://example.com/jobs/1001",
+      "verify": "✅ 已实开",
+      "note": "示例岗位，仅用于演示格式"
+    },
+    {
+      "op": "add",
+      "company": "示例咨询",
+      "title": "管理咨询实习生（示例）",
+      "location": "深圳南山",
+      "direction": "银行/咨询/ESG",
+      "score": 70,
+      "prio": "P2",
+      "status": "观察",
+      "deadline": "未标明",
+      "deadline_date": "",
+      "salary": "未标明",
+      "cadence": "5 天/周 · 3 个月",
+      "source": "示例招聘平台",
+      "url": "https://example.com/jobs/1002",
+      "verify": "⚠️ 未逐条核实",
+      "note": "P2 上沿，差 2 分进 P1"
+    },
+    {
+      "op": "add",
+      "company": "示例科技",
+      "title": "数据分析实习生（校招，示例）",
+      "location": "深圳",
+      "direction": "商业分析",
+      "score": 0,
+      "prio": "",
+      "status": "已剔除",
+      "deadline": "未标明",
+      "deadline_date": "",
+      "salary": "",
+      "cadence": "",
+      "source": "示例招聘平台",
+      "url": "https://example.com/jobs/1003",
+      "verify": "",
+      "note": "校招正式岗，硬筛剔除"
+    }
+  ]
+}

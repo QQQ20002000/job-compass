@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 运行产物（每天由智能体生成，不属于仓库模板）——见 docs/隐私与合规.md
+求职罗盘/joblib_inbox/*.json
+求职罗盘/10_岗位库.csv
+求职罗盘/10_岗位库_流水.csv
+求职罗盘/10_岗位库看板.md
+求职罗盘/10_岗位库看板.html
+
+# 除样例外的日报、日历导出与当日 HTML 片段
+日报/*.md
+日报/*.html
+日报/*.ics
+!日报/2026-12-18.md
+!日报/2026-12-18.html
+求职罗盘/templates/bodies/*.html
+!求职罗盘/templates/bodies/2026-12-18.html
+
+# 本机环境变量、初始化专属提示词、归档样例与本地备份/发行产物
+.env
+求职罗盘/每日运行提示词.local.md
+examples/sample_2026-12-18/
+backups/
+dist/
