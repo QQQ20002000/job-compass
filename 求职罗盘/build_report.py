@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-求职罗盘 · 日报 HTML 生成器（v1.5）
+求职罗盘 · 日报 HTML 生成器（v1.6）
 把「每日 body 片段」套进统一样式模板，产出单文件可交互 HTML：日报/YYYY-MM-DD.html
 v1.5：校验/统计新增「不感兴趣」按钮（.ignore-btn）与「已忽略」筛选视图（data-filter="ignored"）
+v1.6：统计/警告新增岗位详解两块——「岗位 JD 分析」(.detail.full.jda，5 子项) 与「定向简历润色方案」(.detail.full.rp，4 子项)；
+      缺失或子项不全只给警告不阻断（兼容旧版 body 与极简测试片段）
 
 用法（在任意目录执行均可，路径自动按脚本位置定位）：
   python3 求职罗盘/build_report.py --date 2026-12-17                # 生成日报/2026-12-17.html
@@ -58,6 +60,8 @@ def validate_body(body: str):
     jobs = re.findall(r'<article class="job [^"]*"[^>]*>', body)
     stats["jobs"] = len(jobs)
     stats["empty_day"] = empty_day
+    stats["jda"] = 0
+    stats["rp"] = 0
 
     if not empty_day:
         if not jobs:
@@ -70,6 +74,7 @@ def validate_body(body: str):
 
         # 每张岗位卡必须含：评分环、已投按钮、外链按钮
         blocks = re.split(r'(?=<article class="job )', body)
+        missing_jda, missing_rp, short_jda, short_rp = [], [], [], []
         for b in blocks[1:]:
             b = b.split("</article>")[0]
             name_m = re.search(r"<h3>(.*?)</h3>", b, re.S)
@@ -87,12 +92,59 @@ def validate_body(body: str):
             if not has_cta_link:
                 errors.append(f"岗位卡「{name}」缺少投递链接按钮（a.btn + 真实 http(s) 链接 + target=_blank）")
 
+            # v1.6：岗位详解两块（缺了只警告、不阻断；旧版 body 与极简测试片段仍能通过）
+            for cls, label, need, miss, short in (
+                ("jda", "岗位 JD 分析", 5, missing_jda, short_jda),
+                ("rp", "定向简历润色方案", 4, missing_rp, short_rp),
+            ):
+                m = re.search(rf'class="detail[^"]*\b{cls}\b[^"]*"', b)
+                if not m:
+                    miss.append(name)
+                    continue
+                # 只数本块自己 <ul> 里的 <li>：段从开标签结束起到「先遇到的 </ul> / 下一个 <div class="detail / 卡尾」为止，
+                # 避免本块没写 <ul> 时把后面 .rp 块的 <li> 借过来计数（漏报 / 报错数字）
+                gt = b.find(">", m.end())
+                rest = b[gt + 1:] if gt != -1 else b[m.end():]
+                end = len(rest)
+                for stop in ("</ul>", "</article>"):
+                    k = rest.find(stop)
+                    if k != -1 and k < end:
+                        end = k
+                nxt = re.search(r'<div\b[^>]*class="detail', rest)
+                if nxt and nxt.start() < end:
+                    end = nxt.start()
+                seg = rest[:end]
+                n_li = len(re.findall(r"<li\b", seg))
+                if n_li < need:
+                    short.append(
+                        f"「{name}」{n_li}/{need}" if n_li else f"「{name}」0/{need}（缺 <ul>/<li> 子项列表）"
+                    )
+
+        stats["jda"] = stats["jobs"] - len(missing_jda)
+        stats["rp"] = stats["jobs"] - len(missing_rp)
+        if missing_jda:
+            warnings.append(
+                f"「岗位 JD 分析」块 .detail.full.jda 缺失 {len(missing_jda)} 张岗位卡（{'、'.join(missing_jda[:3])}"
+                f"{' 等' if len(missing_jda) > 3 else ''}；v1.6 起每张岗位卡应写 5 子项：核心职责/必备技能/经验要求/加分项/筛选重点；旧版 body 可忽略本警告）"
+            )
+        if missing_rp:
+            warnings.append(
+                f"「定向简历润色方案」块 .detail.full.rp 缺失 {len(missing_rp)} 张岗位卡（{'、'.join(missing_rp[:3])}"
+                f"{' 等' if len(missing_rp) > 3 else ''}；v1.6 起每张岗位卡应写 4 子项：应突出的经历/关键词/量化成果表达/需调整或弱化；旧版 body 可忽略本警告）"
+            )
+        if short_jda:
+            warnings.append(f"「岗位 JD 分析」子项不足 5 个（{len(short_jda)} 张）：{'；'.join(short_jda[:3])}")
+        if short_rp:
+            warnings.append(f"「定向简历润色方案」子项不足 4 个（{len(short_rp)} 张）：{'；'.join(short_rp[:3])}")
+
     if 'id="jobFilter"' not in body:
-        errors.append('缺少筛选条 id="jobFilter"（含 3 个 class="filter-btn" 的 data-filter="all|todo|done" 按钮）')
+        errors.append('缺少筛选条 id="jobFilter"（含 4 个 class="filter-btn" 的 data-filter="all|todo|done|ignored" 按钮）')
     else:
         for f in ("all", "todo", "done"):
             if f'data-filter="{f}"' not in body:
                 errors.append(f'筛选条缺少 data-filter="{f}" 按钮')
+        if 'data-filter="ignored"' not in body:
+            warnings.append('筛选条缺少 data-filter="ignored" 按钮（v1.5 起应为 4 个按钮；旧版 body 可由脚本自动补「已忽略」视图按钮）')
     if 'id="jobStat"' not in body:
         errors.append('缺少统计文字元素 id="jobStat"')
 
@@ -132,14 +184,32 @@ def validate_body(body: str):
     return errors, warnings, stats
 
 
+def _daily_label() -> str:
+    """按 01_偏好配置.md §1「求职轨道」决定日报标题（实习 / 校招 / 社招）。
+
+    读取失败不影响构建：回落默认「每日实习日报」，保证旧档案与独立运行兼容。
+    """
+    try:
+        if str(ROOT / "求职罗盘") not in sys.path:
+            sys.path.insert(0, str(ROOT / "求职罗盘"))
+        from workspace import parse_track  # noqa: E402
+        pref = (ROOT / "求职罗盘" / "01_偏好配置.md")
+        track = parse_track(pref.read_text(encoding="utf-8")) if pref.exists() else "在校实习"
+        return {"校招": "每日校招日报", "社招": "每日社招日报"}.get(track, "每日实习日报")
+    except Exception as e:
+        print(f"  ⚠️ 警告：读取 01_偏好配置.md 的求职轨道失败（{e}），日报标题回落为「每日实习日报」", file=sys.stderr)
+        return "每日实习日报"
+
+
 def render(date: str, body: str) -> str:
     shell = (TPL / "shell.html").read_text(encoding="utf-8")
     css = (TPL / "report.css").read_text(encoding="utf-8")
     js = (TPL / "report.js").read_text(encoding="utf-8")
     title_m = re.search(r"<h1>(.*?)</h1>", body, re.S)
     h1 = re.sub(r"<[^>]+>", "", title_m.group(1)).strip() if title_m else date
-    title = f"求职罗盘 · 每日实习日报｜{h1}"
-    desc = f"求职罗盘 · {date} 每日实习日报：可投实习岗位推荐 + 当日学习计划 + 已剔除与观察池。"
+    label = _daily_label()
+    title = f"求职罗盘 · {label}｜{h1}"
+    desc = f"求职罗盘 · {date} {label}：可投岗位推荐 + 当日学习计划 + 已剔除与观察池。"
     html = (shell
             .replace("{{TITLE}}", title)
             .replace("{{DESC}}", desc)
@@ -174,7 +244,8 @@ def main():
 
     print(f"== 校验 {body_path.name} ==")
     print(f"  岗位卡 {stats['jobs']} 张 ｜ 学习任务卡 {stats['plans']} 个 ｜ 筛选按钮 {stats['filter_btns']} 个 ｜ "
-          f"已投按钮 {stats['mark_btns']} 个 ｜ 不感兴趣按钮 {stats['ignore_btns']} 个 ｜ 口令 {stats['slashes']} 个 ｜ 链接 {stats['links']} 条"
+          f"已投按钮 {stats['mark_btns']} 个 ｜ 不感兴趣按钮 {stats['ignore_btns']} 个 ｜ "
+          f"JD分析 {stats['jda']} 张 ｜ 简历润色 {stats['rp']} 张 ｜ 口令 {stats['slashes']} 个 ｜ 链接 {stats['links']} 条"
           + (" ｜ 降级日报(0 岗)" if stats.get("empty_day") else ""))
     for w in warnings:
         print(f"  ⚠️ 警告：{w}")

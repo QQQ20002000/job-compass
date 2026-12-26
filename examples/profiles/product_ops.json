@@ -2,6 +2,7 @@
   "id": "product_ops",
   "name": "互联网产品 / 商业增长与运营",
   "summary": "适用于不限专业、主投 AI 产品、B/C 端产品经理、策略运营、用户增长与商业分析实习的在校生",
+  "track": "在校实习",
   "directions": [
     {"tag": "AI产品", "weight": 35, "scope": "大模型应用产品、AI Agent 产品、AIGC 工具与评测产品实习"},
     {"tag": "商业产品", "weight": 25, "scope": "B 端 SaaS、广告变现、交易策略与数据产品实习"},

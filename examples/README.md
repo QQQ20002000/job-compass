@@ -3,7 +3,9 @@
 | 文件 | 说明 |
 |---|---|
 | `inbox_示例.json` | 岗位库「当日增量」的格式示例：3 条 `add`（推荐中 / 观察 / 已剔除），公司名与链接都是虚构的（`示例证券`、`https://example.com/...`） |
-| `profiles/*.json` | 4 套全专业赛道预设（`cs_ai` 计算机/AI、`product_ops` 产品/运营、`finance_consulting` 金融/咨询、`law_media` 法务/政策/传播），可用 `python3 求职罗盘/workspace.py --list-presets` 查看并用 `--init-from <ID>` 套用 |
+| `profiles/*.json` | **仅这 4 套内置预设**随仓库公开：`cs_ai` 计算机/AI、`product_ops` 产品/运营、`finance_consulting` 金融/咨询、`law_media` 法务/政策/传播（白名单逐条列出，无通配）；可用 `python3 求职罗盘/workspace.py --list-presets` 查看并用 `--init-from <ID>` 套用 |
+
+> ⚠️ `profiles/` 下**除这 4 套之外**的 `.json` 视为**个人数据**（可能含个人经历/目标）：`.gitignore` 已忽略、`workspace.py --audit` 与 `--clean-examples` 会当作个人内容处理、`scripts/package_release.py` 白名单不会收。想分享自建预设请贴 JSON 内容到 Issue/PR，或另起目录（如 `examples/configs/`）。
 
 ## 试跑
 

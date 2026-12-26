@@ -1,8 +1,9 @@
-# 09 交互式日报 HTML 规范（v1.5）
+# 09 交互式日报 HTML 规范（v1.6）
 
 > 每日 08:05 定时运行在写完 `日报/YYYY-MM-DD.md` 之后，**必须**同步产出一份单文件可交互 HTML：`日报/YYYY-MM-DD.html`。
 > 本文档是给「写 body 片段的人（智能体）」看的施工图；样式与交互脚本已固定，日常只写内容片段。
 > v1.5（2026-12-18）：新增「不感兴趣」= 直接剔除（岗位卡 `.ignore-btn` + 筛选条「已忽略」视图 + 空态提示）。旧版 body 不写 `.ignore-btn` 也能通过校验（仅警告，脚本会自动补「已忽略」按钮），但新产出必须写上。
+> v1.6（2026-12-24）：岗位卡新增两块详解——**岗位 JD 分析**（`.detail.full.jda`：核心职责 / 必备技能 / 经验要求 / 加分项 / 筛选重点）与**定向简历润色方案**（`.detail.full.rp`：应突出的经历 / 关键词 / 量化成果表达 / 需调整或弱化），与 md 第二节一致。旧版 body 不写这两块只给警告不阻断（`build_report.py` 统计里会显示 `JD分析 0 张 ｜ 简历润色 0 张`），但**新产出必须写上**。
 
 ---
 
@@ -52,6 +53,7 @@ python3 求职罗盘/build_report.py --date 2026-12-18 --check
 
 ### 2. 头部 hero 与漏斗（照抄 2026-12-18 body，只换数字）
 
+- 若当日 `workspace.py --check-update --daily --date <日期>` 输出了 `<div class="update-banner" ...>…</div>` 新版本提示块，原样放在 `<header class="hero">` 之前（无更新时不放；打印时样式自动隐藏）。
 - `.hero` 里放标题、日期、一句话结论 chips（如「今日无 P0 · 4 条均为 P1」）、五档权重条、漏斗数字、口径注。
 - `.quicknav` 锚点：`#jobs #plan #todo #pool #feedback`。
 
@@ -76,7 +78,31 @@ python3 求职罗盘/build_report.py --date 2026-12-18 --check
   …rank / badges / <h3>岗位名</h3> / org…
   <div class="score" style="--s:81;--ring:#b86a09"><b>81</b><span>匹配度</span></div>
   <div class="jobtools"><button class="mark-btn" type="button" aria-pressed="false">标记已投</button><button class="ignore-btn" type="button" aria-pressed="false">不感兴趣</button></div>
-  …meta 4 格（含 截止/窗口）/ .reasons 分数拆解 / .detail-grid（JD / 匹配证据 / 短板）…
+  <div class="detail-grid">
+    <div class="detail full jd"><div class="dt">📋 JD 要点</div>…</div>
+    <div class="detail ev"><div class="dt">✅ 匹配证据</div>…</div>
+    <div class="detail gap"><div class="dt">⚠️ 短板 / 要补</div>…</div>
+    <!-- v1.6 新增：以下两块放在同一个 .detail-grid 内、.detail.full 独占整行 -->
+    <div class="detail full jda">
+      <div class="dt">🧩 岗位 JD 分析</div>
+      <ul class="kv">
+        <li><b>核心职责：</b>…</li>
+        <li><b>必备技能：</b>…（JD 没写就写「未写明」）</li>
+        <li><b>经验要求：</b>…</li>
+        <li><b>加分项：</b>…</li>
+        <li><b>筛选重点：</b>…</li>
+      </ul>
+    </div>
+    <div class="detail full rp">
+      <div class="dt">🎯 定向简历润色方案</div>
+      <ul class="kv">
+        <li><b>应突出的经历：</b>…</li>
+        <li><b>关键词：</b>关键1 / 关键2 / …</li>
+        <li><b>量化成果表达：</b>…（数字只能来自 02 简历档案）</li>
+        <li><b>需调整或弱化：</b>…</li>
+      </ul>
+    </div>
+  </div>
   <div class="cta-row">
     <a class="btn btn-go" href="https://真实链接" target="_blank" rel="noopener noreferrer">去投递 →</a>
   </div>
@@ -89,7 +115,8 @@ python3 求职罗盘/build_report.py --date 2026-12-18 --check
 - `class="mark-btn"` 标记已投按钮（**每张卡 1 个**）；
 - `class="ignore-btn"` 不感兴趣按钮（**每张卡 1 个**；v1.5 新增，缺失只给警告不阻断，脚本会自动补「已忽略」视图按钮）；
 - 至少 1 个 `<a class="btn …" href="https?://…" target="_blank">` 真实投递链接；
-- 内容必须与同日 md 日报一致（同一批岗位、同一批分数，不另起一套）。
+- **v1.6 新增**：每张岗位卡各 1 个 `.detail.full.jda`（岗位 JD 分析，内含 5 个 `<li>` 子项：核心职责 / 必备技能 / 经验要求 / 加分项 / 筛选重点）与 `.detail.full.rp`（定向简历润色方案，内含 4 个 `<li>` 子项：应突出的经历 / 关键词 / 量化成果表达 / 需调整或弱化）——**缺失只给警告不阻断**（旧版 body 兼容），但新产出必须写齐；子项数不足 5 / 4 个时也会给警告提醒补全；
+- 内容必须与同日 md 日报一致（同一批岗位、同一批分数、同一批详解，不另起一套）。
 
 ### 4. 学习任务卡（`#plan` 内，1–3 个）
 

@@ -504,3 +504,52 @@
     .jobtools{margin-left:0;flex-basis:100%;justify-content:flex-end}
     .filter-stat{flex-basis:100%;margin-left:0;text-align:right}
   }
+
+  /* ============ v1.6 岗位详解：岗位 JD 分析 + 定向简历润色方案 ============ */
+  .detail.jda{border-left:3px solid #7c3aed;background:linear-gradient(180deg,#fbf9ff,#fbfcfe 45%)}
+  .detail.rp{border-left:3px solid #e11d48;background:linear-gradient(180deg,#fff9fb,#fbfcfe 45%)}
+  .detail .kv{
+    list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;
+    margin:6px 0 0;padding:0;
+  }
+  .detail .kv li{
+    position:relative;font-size:13px;line-height:1.55;color:#37425a;padding-left:12px;
+  }
+  .detail .kv li::before{
+    content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:#a5b4cf;
+  }
+  .detail .kv li b{color:#141b2d;font-weight:700;margin-right:2px}
+  .detail.jda .kv li b{color:#5b21b6}
+  .detail.rp .kv li b{color:#9f1239}
+  @media print{
+    .detail.jda,.detail.rp{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  @media (max-width:680px){
+    .detail .kv{grid-template-columns:1fr}
+  }
+
+  /* ============ v1.7 版本更新轻量提示条（仅在发现 GitHub 新 Release 时插入） ============ */
+  .update-banner{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:0 0 14px;padding:11px 16px;border-radius:14px;
+    background:linear-gradient(90deg,#eef4ff 0%,#f8faff 100%);
+    border:1px solid #c7d8fb;color:#1e2f5d;font-size:13px;line-height:1.5;
+    box-shadow:0 4px 14px rgba(31,79,216,.07);
+  }
+  .update-banner .ub-tag{
+    flex:none;display:inline-flex;align-items:center;gap:4px;
+    background:var(--brand);color:#fff;font-weight:800;font-size:12px;
+    padding:3px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .update-banner .ub-text{flex:1;min-width:220px;color:#2c3b63}
+  .update-banner code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;background:#fff;border:1px solid #d5e2fc;
+    border-radius:6px;padding:1px 6px;color:#1f4fd8;
+  }
+  .update-banner .ub-link{
+    flex:none;margin-left:auto;font-weight:800;font-size:12.5px;
+    color:var(--brand);text-decoration:none;white-space:nowrap;
+  }
+  .update-banner .ub-link:hover{text-decoration:underline}
+  @media print{.update-banner{display:none!important}}

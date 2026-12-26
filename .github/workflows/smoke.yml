@@ -7,9 +7,16 @@ on:
 jobs:
   smoke:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest]
-        python-version: ["3.9", "3.12"]
+        include:
+          # Python 3.9 固定跑 ubuntu-24.04：ubuntu-latest 已切到 Ubuntu 26.04，setup-python 不再提供 3.9
+          - os: ubuntu-24.04
+            python-version: "3.9"
+          - os: ubuntu-24.04
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

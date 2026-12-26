@@ -75,6 +75,25 @@ def main():
         work = Path(td) / "job-compass"
         shutil.copytree(REPO, work, ignore=shutil.ignore_patterns(".git", "__pycache__", ".DS_Store", "backups", "dist"))
 
+        # 夹具复位（只改临时副本 work）：公开模板在 求职罗盘/templates/profile/，
+        # 先把 work 的个人数据区复位为 EXAMPLE 模板态并清掉运行产物，
+        # 否则 EV-07（--init-from 被 READY 安全拦截）与 EV-08（示例日报已被 --clean-examples 清掉）会假红。
+        run(["求职罗盘/workspace.py", "--init-templates", "--force"], work)
+        run(["求职罗盘/workspace.py", "--clean-examples", "--force"], work)
+        for _p in list((work / "日报").glob("*.md")) + list((work / "日报").glob("*.html")):
+            if _p.name not in ("2026-12-18.md", "2026-12-18.html"):
+                _p.unlink()
+        for _p in (work / "求职罗盘/templates/bodies").glob("*.html"):
+            if _p.name != "2026-12-18.html":
+                _p.unlink()
+        for _rel, _src in (("日报/2026-12-18.md", work / "examples/sample_2026-12-18/2026-12-18.md"),
+                           ("日报/2026-12-18.html", work / "examples/sample_2026-12-18/2026-12-18.html"),
+                           ("求职罗盘/templates/bodies/2026-12-18.html", work / "examples/sample_2026-12-18/2026-12-18.body.html")):
+            _dst = work / _rel
+            if not _dst.exists() and _src.exists():
+                _dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(_src, _dst)
+
         # EV-02 & EV-03: 多来源合并 + 来源平台健康度预警
         inbox1 = work / "求职罗盘/joblib_inbox/2026-12-20.json"
         inbox1.write_text(json.dumps({

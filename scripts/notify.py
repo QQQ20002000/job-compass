@@ -27,11 +27,40 @@ for _stream in (sys.stdout, sys.stderr):
 REPO = Path(__file__).resolve().parent.parent
 
 
+def _extract_update_line(lines, date_str: str) -> str:
+    """提取当日日报或本地更新缓存中的新版本提醒（无更新时返回空串）。"""
+    for l in lines[:15]:
+        if "版本更新提醒" in l:
+            s = l.lstrip("> ").strip()
+            s = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 \2", s)
+            s = s.replace("**", "")
+            return s
+    cache_p = REPO / "求职罗盘" / ".update_cache.json"
+    if cache_p.is_file():
+        try:
+            c = json.loads(cache_p.read_text(encoding="utf-8"))
+            lat = (c.get("latest_version") or "").strip()
+            cur = (REPO / "VERSION").read_text(encoding="utf-8").strip() if (REPO / "VERSION").is_file() else ""
+            if (
+                lat
+                and c.get("notified_date") == date_str
+                and c.get("notified_version") == lat
+                and c.get("ignored_version") != lat
+                and lat != cur
+            ):
+                url = c.get("html_url") or "https://github.com/QQQ20002000/job-compass/releases"
+                return f"🔔 版本更新提醒：发现新版本 v{lat}（当前 v{cur}）→ {url}（升级前请先运行 --backup）"
+        except Exception:
+            pass
+    return ""
+
+
 def extract_digest(md_path: Path) -> str:
     txt = md_path.read_text(encoding="utf-8")
     lines = txt.splitlines()
     title = next((l.lstrip("# ").strip() for l in lines if l.startswith("# ")), f"求职罗盘 · {md_path.stem}")
     funnel = next((l.lstrip("> ").strip() for l in lines if "今日数据" in l), "")
+    update_line = _extract_update_line(lines, md_path.stem)
 
     # 提取推荐表里的 P0 / P1 行
     jobs = []
@@ -52,6 +81,8 @@ def extract_digest(md_path: Path) -> str:
     else:
         parts.append("\n今日无 P0/P1 新增推荐，请查看完整日报与观察池。")
     parts.append(f"\n完整交互版：日报/{md_path.stem}.html")
+    if update_line:
+        parts.append(f"\n{update_line}")
     return "\n".join(parts)
 
 

@@ -2,6 +2,7 @@
   "id": "cs_ai",
   "name": "计算机 / AI 研发与数据工程",
   "summary": "适用于计算机、软件工程、人工智能、数据科学、自动化等专业在校生寻找技术研发类实习",
+  "track": "在校实习",
   "directions": [
     {"tag": "AI Agent", "weight": 35, "scope": "LLM 应用开发、RAG、多智能体工程、大模型微调与评测实习"},
     {"tag": "后端开发", "weight": 30, "scope": "Go / Java / Python / C++ 服务端开发、微服务、基础架构实习"},

@@ -16,11 +16,13 @@
 ```bash
 python3 tests/smoke_test.py
 python3 求职罗盘/workspace.py --audit
+git -c core.quotepath=false diff --cached --name-only   # 确认暂存清单里没有个人文件
 ```
 
+> `--audit` 已直接检查 git 跟踪状态与暂存区；`scripts/package_release.py` 无论是否 `--skip-test` 都对发布内容强制跑隐私扫描。
 3. 改动对应的文档要一起改（改了 `09`/`10` 规范就同步提示词里的要求；改了脚本行为就更新 `docs/工作原理.md` 的接口表）。
 4. 新增/修改规则后，按 `求职罗盘/08_评测记录.md` 第三节核对回归项，并在第四节登记。
-5. **不要在 PR 里带任何个人数据**：真实简历、真实岗位库、真实投递记录、带用户名的绝对路径都不要。贡献示例时统一用 `示例证券 / 示例咨询 / 示例科技` + `https://example.com/...`。
+5. **不要在 PR 里带任何个人数据**：真实简历、真实岗位库、真实投递记录、带用户名的绝对路径都不要。贡献示例时统一用 `示例证券 / 示例咨询 / 示例科技` + `https://example.com/...`。原始简历请放在仓库目录之外；`examples/profiles/` 下除 4 套内置预设外的 `.json` 视为个人数据（已被 `.gitignore` 忽略、不进发行包）；提交前用 `git -c core.quotepath=false diff --cached --name-only` 看一眼实际暂存清单。
 6. 一个 PR 做一件事。提交信息用一句话说清做了什么（中文或英文均可）。
 
 ## 适合新手的贡献

@@ -16,6 +16,7 @@ Thumbs.db
 求职罗盘/10_岗位库_流水.csv
 求职罗盘/10_岗位库看板.md
 求职罗盘/10_岗位库看板.html
+求职罗盘/.update_cache.json
 
 # 除样例外的日报、日历导出与当日 HTML 片段
 日报/*.md
@@ -26,9 +27,58 @@ Thumbs.db
 求职罗盘/templates/bodies/*.html
 !求职罗盘/templates/bodies/2026-12-18.html
 
-# 本机环境变量、初始化专属提示词、归档样例与本地备份/发行产物
-.env
+# 本机环境变量、初始化专属提示词、本地备份/发行产物
+# 注意：examples/sample_2026-12-18/ 是随仓库公开的示例归档（--clean-examples 的恢复源），不要忽略
 求职罗盘/每日运行提示词.local.md
-examples/sample_2026-12-18/
 backups/
 dist/
+
+# ── 本地密钥 / 凭证 / 简历原件（一律不进仓库）─────────────────────────────────
+# 常见环境变量变体：.env / .env.local / .env.development / .env.production …
+.env
+.env.*
+*.env
+# 以「.local」结尾的本机私有文件（如 *.local / *.local.md）、证书与私钥
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+# 原始简历 / 附件 / 导出物（PDF、Word、Excel、PPT、压缩包、数据库）
+# ⚠️ 原始简历请放在仓库目录之外（例如 ~/Documents/简历/），不要放进本目录；
+#    即使被忽略，也容易在打包、共享或换目录时被一并带走。
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.zip
+*.sqlite
+*.db
+
+# ── 个人信息数据区（公开模板在 求职罗盘/templates/profile/，个人数据默认不进仓库）──────────
+# 01–07 是「公开模板的 YOUR 副本」：写入个人资料后仍受本段 .gitignore 保护、不会因普通 git add . 被提交。
+# 公开模板（templates/profile/01–07）留在版本控制里，供新克隆用 --init-templates 初始化。
+# 注意：若这些文件在你 clone 之前就已被 git 跟踪（旧版仓库），.gitignore 不会自动把它们移出版本控制，
+# 需执行 `git rm -r --cached 求职罗盘/01_*.md 求职罗盘/02_*.md 求职罗盘/03_*.md 求职罗盘/04_*.md 求职罗盘/05_*.md 求职罗盘/06_*.md 求职罗盘/07_*.md` 并提交（文件保留在磁盘）。
+# 检查是否仍被跟踪：`git -c core.quotepath=false ls-files -- '求职罗盘/0[1-7]_*.md'`（应无输出）；
+# `python3 求职罗盘/workspace.py --audit` 也会直接检查 git 跟踪状态与暂存区。
+求职罗盘/01_偏好配置.md
+求职罗盘/02_简历档案.md
+求职罗盘/03_岗位台账.md
+求职罗盘/04_反馈日志.md
+求职罗盘/05_岗位投喂池.md
+求职罗盘/06_学习进度.md
+求职罗盘/07_日报模板.md
+
+# ── 赛道预设：只跟踪 4 套内置预设，用户自建的 examples/profiles/*.json 属个人数据 ──────
+# 自建预设可能含个人经历/目标，默认忽略；内置 4 套用 ! 放行。
+examples/profiles/*.json
+!examples/profiles/cs_ai.json
+!examples/profiles/finance_consulting.json
+!examples/profiles/law_media.json
+!examples/profiles/product_ops.json
